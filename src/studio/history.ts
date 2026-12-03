@@ -348,7 +348,13 @@ export function useStudioOS() {
     if (!user) {
       id = window.setInterval(reload, POLL_MS);
     } else {
-      id = window.setInterval(reload, 3000);
+      // Realtime já sincroniza alterações em studioos_history/studioos_projects;
+      // mantém apenas um fallback leve a cada 60s com a aba visível.
+      id = window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          reload();
+        }
+      }, 60000);
     }
     
     const onEvt = () => reload();
